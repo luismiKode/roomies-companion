@@ -18,8 +18,8 @@ internal static class Tests
             Directory.CreateDirectory(Path.Combine(p, "one", "subagents")); Directory.CreateDirectory(sa);
             var now = new DateTimeOffset(DateTime.Today).AddHours(12);
             string When(double ago) => now.AddSeconds(-ago).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
-            string Claude(string id, int tk, string end, double ago, string content = "[]") => $$"""{"type":"assistant","cwd":"C:\\a\\My folder","timestamp":"{{When(ago)}}","message":{"id":"{{id}}","model":"claude-opus-5-6","stop_reason":"{{end}}","content":{{content}},"usage":{"output_tokens":{{tk}}}}}""" + "\n";
-            string Me(string t, double ago) => $$"""{"type":"user","origin":{"kind":"human"},"cwd":"C:\\a\\My folder","timestamp":"{{When(ago)}}","message":{"content":{{(t.StartsWith('[') && t.EndsWith("}]") ? t : JsonSerializer.Serialize(t))}}}}""" + "\n";
+            string Claude(string id, int tk, string end, double ago, string content = "[]") => $$"""{"type":"assistant","cwd":"C:\\a\\My folder","timestamp":"{{When(ago)}}","message":{"id":"{{id}}","model":"claude-opus-5-6","stop_reason":"{{end}}","content":{{content}},"usage":{"output_tokens":{{tk}} } } }""" + "\n";
+            string Me(string t, double ago) => $$"""{"type":"user","origin":{"kind":"human"},"cwd":"C:\\a\\My folder","timestamp":"{{When(ago)}}","message":{"content":{{(t.StartsWith('[') && t.EndsWith("}]") ? t : JsonSerializer.Serialize(t))}} } }""" + "\n";
             string Use(string tool, string input, double t) => Claude("i" + t, 0, "tool_use", -t, $$"""[{"type":"tool_use","name":"{{tool}}","input":{{input}}}]""");
             const string Result = """[{"type":"tool_result"}]""";
             void Put(string f, string t) => File.WriteAllText(Path.Combine(p, f), t);
