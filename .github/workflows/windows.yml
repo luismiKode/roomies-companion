@@ -1,0 +1,32 @@
+name: Windows
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet publish windows -c Release -o out
+      - name: Tests
+        shell: pwsh
+        run: |
+          $p = Start-Process "out/Roomies for Windows.exe" -ArgumentList "--test","tests.txt" -Wait -PassThru
+          Get-Content tests.txt
+          if ($p.ExitCode) { exit 1 }
+      - name: Stays open
+        shell: pwsh
+        run: |
+          $p = Start-Process "out/Roomies for Windows.exe" -PassThru; Start-Sleep 15
+          if ($p.HasExited) { Get-WinEvent -LogName Application -MaxEvents 5 | Format-List Message; throw "it closed: $($p.ExitCode)" }
+          "memory: $([int]($p.WorkingSet64/1MB)) MB"; Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: Roomies-for-Windows, path: "out/Roomies for Windows.exe", retention-days: 30 }
